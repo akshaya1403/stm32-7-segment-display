@@ -1,0 +1,54 @@
+#include "stm32f1xx_hal.h"
+
+#define SEG_A GPIO_PIN_0
+#define SEG_B GPIO_PIN_1
+#define SEG_C GPIO_PIN_2
+#define SEG_D GPIO_PIN_3
+#define SEG_E GPIO_PIN_4
+#define SEG_F GPIO_PIN_5
+#define SEG_G GPIO_PIN_6
+#define SEG_PORT GPIOA
+
+void display_digit(uint8_t digit);
+
+const uint8_t segment_map[10] = {
+    SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_F,          // 0
+    SEG_B | SEG_C,                                          // 1
+    SEG_A | SEG_B | SEG_D | SEG_E | SEG_G,                  // 2
+    SEG_A | SEG_B | SEG_C | SEG_D | SEG_G,                  // 3
+    SEG_B | SEG_C | SEG_F | SEG_G,                          // 4
+    SEG_A | SEG_C | SEG_D | SEG_F | SEG_G,                  // 5
+    SEG_A | SEG_C | SEG_D | SEG_E | SEG_F | SEG_G,          // 6
+    SEG_A | SEG_B | SEG_C,                                  // 7
+    SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_F | SEG_G,  // 8
+    SEG_A | SEG_B | SEG_C | SEG_D | SEG_F | SEG_G           // 9
+};
+
+void display_digit(uint8_t digit) {
+    // Clear all segment pins first
+    HAL_GPIO_WritePin(SEG_PORT, SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_F | SEG_G, GPIO_PIN_RESET);
+    
+    // Set required segments
+    HAL_GPIO_WritePin(SEG_PORT, segment_map[digit], GPIO_PIN_SET);
+}
+
+int main(void)
+{
+    HAL_Init();
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+
+    GPIO_InitTypeDef GPIO_InitStruct = {0};
+    GPIO_InitStruct.Pin = SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_F | SEG_G;
+    GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(SEG_PORT, &GPIO_InitStruct);
+
+    uint8_t i = 0;
+
+    while (1)
+    {
+        display_digit(i);
+        HAL_Delay(1000);
+        i = (i + 1) % 10; // Cycle through 0–9
+    }
+}
